@@ -291,59 +291,46 @@ function analyzeByDigitPosition(startRow1, startRow2, mode) {
 
 function displayResultTable(type, result) {
   const tableContainer = document.getElementById(type + 'Table');
-  const col1Markers = new Map();
-  const col2Markers = new Map();
-  const comparisonByRow = new Map();
   const comparisons = result.comparisons;
+  const matchCount = comparisons.filter(item => item.match).length;
 
-  comparisons.forEach(comparison => {
-    col1Markers.set(comparison.row1, comparison);
-    col2Markers.set(comparison.row2, comparison);
-    comparisonByRow.set(comparison.row1, comparison);
-  });
-
-  function renderNumber(number, comparison) {
-    if (!comparison) return number;
-
-    const index = result.digitIndex;
-    const before = number.slice(0, index);
-    const digit = number[index];
-    const after = number.slice(index + 1);
-
-    return before +
-      '<span class="selected-digit" style="background-color:' + comparison.color +
-      ';color:#fff;">' + digit + '</span>' + after;
-  }
-
-  let html = '';
-  const matchCount = comparisons.filter(comparison => comparison.match).length;
-
-  html += '<p class="comparison-summary">Compared ' + comparisons.length +
+  let html = '<p class="comparison-summary">Compared ' + comparisons.length +
     ' row pairs · ' + matchCount + ' digit matches · ' +
     (comparisons.length - matchCount) + ' different</p>';
-  html += '<table><thead><tr><th>Row</th><th>Column 1</th><th>Column 2</th><th>Comparison</th></tr></thead><tbody>';
 
-  result.rows.forEach(row => {
-    const col1Comparison = col1Markers.get(row.row);
-    const col2Comparison = col2Markers.get(row.row);
-    const comparison = comparisonByRow.get(row.row);
+  html += '<div class="result-table-scroll"><table><thead><tr>' +
+    '<th>Pair</th><th>Column 1 Row</th><th>Column 1 Number</th>' +
+    '<th>Column 2 Row</th><th>Column 2 Number</th>' +
+    '<th>' + result.mode + ' Digit</th><th>Result</th>' +
+    '</tr></thead><tbody>';
 
-    let comparisonText = '';
-    if (comparison) {
-      comparisonText = 'C1 row ' + comparison.row1 + ' ↔ C2 row ' + comparison.row2 +
-        ': ' + comparison.digit1 + ' ' + (comparison.match ? '=' : '≠') +
-        ' ' + comparison.digit2 + (comparison.match ? ' ✓' : ' ✕');
-    }
+  comparisons.forEach((comparison, index) => {
+    const number1 = tableData[comparison.row1 - 1].col1;
+    const number2 = tableData[comparison.row2 - 1].col2;
+    const digitIndex = result.digitIndex;
+
+    const highlighted1 = number1.slice(0, digitIndex) +
+      '<span class="selected-digit" style="background-color:' + comparison.color +
+      ';color:#fff;">' + comparison.digit1 + '</span>' +
+      number1.slice(digitIndex + 1);
+    const highlighted2 = number2.slice(0, digitIndex) +
+      '<span class="selected-digit" style="background-color:' + comparison.color +
+      ';color:#fff;">' + comparison.digit2 + '</span>' +
+      number2.slice(digitIndex + 1);
 
     html += '<tr>';
-    html += '<td>' + row.row + '</td>';
-    html += '<td>' + renderNumber(row.col1, col1Comparison) + '</td>';
-    html += '<td>' + renderNumber(row.col2, col2Comparison) + '</td>';
-    html += '<td class="comparison-cell">' + comparisonText + '</td>';
+    html += '<td>' + (index + 1) + '</td>';
+    html += '<td>' + comparison.row1 + '</td>';
+    html += '<td class="number-cell">' + highlighted1 + '</td>';
+    html += '<td>' + comparison.row2 + '</td>';
+    html += '<td class="number-cell">' + highlighted2 + '</td>';
+    html += '<td><strong>' + comparison.digit1 + ' vs ' + comparison.digit2 + '</strong></td>';
+    html += '<td class="' + (comparison.match ? 'match-result' : 'different-result') + '">' +
+      (comparison.match ? 'MATCH ✓' : 'DIFFERENT ✕') + '</td>';
     html += '</tr>';
   });
 
-  html += '</tbody></table>';
+  html += '</tbody></table></div>';
   tableContainer.innerHTML = html;
 }
 
