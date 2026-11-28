@@ -299,7 +299,7 @@ function analyzeByDigitPosition(startRow1, startRow2, mode) {
         referenceNumber2: referenceNumber2,
         targetDigit1: targetDigit1,
         targetDigit2: targetDigit2,
-        color: colorPalette[offset % colorPalette.length],
+        color: 'hsl(' + ((groups.length * 137.508) % 360).toFixed(1) + ', 65%, 42%)',
         matches: matches
       });
     }
