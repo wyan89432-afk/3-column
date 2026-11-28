@@ -400,7 +400,7 @@ textarea {
 }
 
 .result-table table {
-  min-width: 680px;
+  min-width: 1020px;
   width: 100%;
   border-collapse: collapse;
   background: white;
