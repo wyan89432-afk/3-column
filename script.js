@@ -247,6 +247,7 @@ function analyzeLast(startRow1, startRow2) {
 }
 
 function analyzeByDigitPosition(startRow1, startRow2, mode) {
+  // TOP = hundreds (4th from left), MIDDLE = tens, LAST = units.
   const digitIndexes = {
     TOP: 3,
     MIDDLE: 4,
@@ -257,78 +258,110 @@ function analyzeByDigitPosition(startRow1, startRow2, mode) {
     tableData.length - startRow1 + 1,
     tableData.length - startRow2 + 1
   );
-  const comparisons = [];
+  const groups = [];
 
+  // Advance both reference rows together. Stop as soon as either column runs out.
   for (let offset = 0; offset < pairCount; offset++) {
-    const col1RowIndex = startRow1 - 1 + offset;
-    const col2RowIndex = startRow2 - 1 + offset;
-    const number1 = tableData[col1RowIndex].col1;
-    const number2 = tableData[col2RowIndex].col2;
-    const digit1 = number1[digitIndex];
-    const digit2 = number2[digitIndex];
+    const referenceRow1 = startRow1 + offset;
+    const referenceRow2 = startRow2 + offset;
+    const referenceNumber1 = tableData[referenceRow1 - 1].col1;
+    const referenceNumber2 = tableData[referenceRow2 - 1].col2;
+    const targetDigit1 = referenceNumber1[digitIndex];
+    const targetDigit2 = referenceNumber2[digitIndex];
+    const matches = [];
 
-    comparisons.push({
-      row1: col1RowIndex + 1,
-      row2: col2RowIndex + 1,
-      digit1: digit1,
-      digit2: digit2,
-      match: digit1 === digit2,
-      color: colorPalette[offset % colorPalette.length]
-    });
+    // Search Column 1 from row 1 through its current reference row.
+    // At each position where Column 1 has its target digit, check Column 2
+    // at that exact same row position for Column 2's target digit.
+    for (let rowIndex = 0; rowIndex < referenceRow1; rowIndex++) {
+      const candidate1 = tableData[rowIndex].col1;
+      const candidate2 = tableData[rowIndex].col2;
+
+      if (candidate1[digitIndex] === targetDigit1 &&
+          candidate2[digitIndex] === targetDigit2) {
+        matches.push({
+          matchedRow: rowIndex + 1,
+          number1: candidate1,
+          number2: candidate2,
+          digit1: candidate1[digitIndex],
+          digit2: candidate2[digitIndex]
+        });
+      }
+    }
+
+    // Do not create a group when no shared position is found.
+    if (matches.length > 0) {
+      groups.push({
+        groupNumber: groups.length + 1,
+        referenceRow1: referenceRow1,
+        referenceNumber1: referenceNumber1,
+        referenceRow2: referenceRow2,
+        referenceNumber2: referenceNumber2,
+        targetDigit1: targetDigit1,
+        targetDigit2: targetDigit2,
+        color: colorPalette[offset % colorPalette.length],
+        matches: matches
+      });
+    }
   }
 
   return {
     mode: mode,
     digitIndex: digitIndex,
-    comparisons: comparisons,
-    rows: tableData.map(row => ({
-      row: row.row,
-      col1: row.col1,
-      col2: row.col2
-    }))
+    checkedPairCount: pairCount,
+    groups: groups,
+    matchCount: groups.reduce((total, group) => total + group.matches.length, 0)
   };
 }
 
 function displayResultTable(type, result) {
   const tableContainer = document.getElementById(type + 'Table');
-  const comparisons = result.comparisons;
-  const matchCount = comparisons.filter(item => item.match).length;
-
-  let html = '<p class="comparison-summary">Compared ' + comparisons.length +
-    ' row pairs · ' + matchCount + ' digit matches · ' +
-    (comparisons.length - matchCount) + ' different</p>';
+  let html = '<p class="comparison-summary">Checked ' + result.checkedPairCount +
+    ' sequential reference pairs · Found ' + result.groups.length +
+    ' groups · ' + result.matchCount + ' matching row positions</p>';
 
   html += '<div class="result-table-scroll"><table><thead><tr>' +
-    '<th>Pair</th><th>Column 1 Row</th><th>Column 1 Number</th>' +
-    '<th>Column 2 Row</th><th>Column 2 Number</th>' +
-    '<th>' + result.mode + ' Digit</th><th>Result</th>' +
+    '<th>Group</th>' +
+    '<th>Reference C1 Row</th><th>Reference C1 Number</th>' +
+    '<th>Reference C2 Row</th><th>Reference C2 Number</th>' +
+    '<th>Shared Row Position</th><th>Column 1 Number</th>' +
+    '<th>Column 2 Number</th><th>Matched Digits</th>' +
     '</tr></thead><tbody>';
 
-  comparisons.forEach((comparison, index) => {
-    const number1 = tableData[comparison.row1 - 1].col1;
-    const number2 = tableData[comparison.row2 - 1].col2;
-    const digitIndex = result.digitIndex;
+  if (result.groups.length === 0) {
+    html += '<tr><td colspan="9">No matching positions found.</td></tr>';
+  } else {
+    result.groups.forEach(group => {
+      group.matches.forEach((match, matchIndex) => {
+        const digitIndex = result.digitIndex;
+        const highlight = '<span class="selected-digit" style="background-color:' +
+          group.color + ';color:#fff;">';
+        const highlightedReference1 = group.referenceNumber1.slice(0, digitIndex) +
+          highlight + group.targetDigit1 + '</span>' +
+          group.referenceNumber1.slice(digitIndex + 1);
+        const highlightedReference2 = group.referenceNumber2.slice(0, digitIndex) +
+          highlight + group.targetDigit2 + '</span>' +
+          group.referenceNumber2.slice(digitIndex + 1);
+        const highlightedMatch1 = match.number1.slice(0, digitIndex) +
+          highlight + match.digit1 + '</span>' + match.number1.slice(digitIndex + 1);
+        const highlightedMatch2 = match.number2.slice(0, digitIndex) +
+          highlight + match.digit2 + '</span>' + match.number2.slice(digitIndex + 1);
 
-    const highlighted1 = number1.slice(0, digitIndex) +
-      '<span class="selected-digit" style="background-color:' + comparison.color +
-      ';color:#fff;">' + comparison.digit1 + '</span>' +
-      number1.slice(digitIndex + 1);
-    const highlighted2 = number2.slice(0, digitIndex) +
-      '<span class="selected-digit" style="background-color:' + comparison.color +
-      ';color:#fff;">' + comparison.digit2 + '</span>' +
-      number2.slice(digitIndex + 1);
-
-    html += '<tr>';
-    html += '<td>' + (index + 1) + '</td>';
-    html += '<td>' + comparison.row1 + '</td>';
-    html += '<td class="number-cell">' + highlighted1 + '</td>';
-    html += '<td>' + comparison.row2 + '</td>';
-    html += '<td class="number-cell">' + highlighted2 + '</td>';
-    html += '<td><strong>' + comparison.digit1 + ' vs ' + comparison.digit2 + '</strong></td>';
-    html += '<td class="' + (comparison.match ? 'match-result' : 'different-result') + '">' +
-      (comparison.match ? 'MATCH ✓' : 'DIFFERENT ✕') + '</td>';
-    html += '</tr>';
-  });
+        html += '<tr>';
+        html += '<td class="group-color-cell" style="background-color:' + group.color +
+          ';color:#fff;font-weight:700;">Group ' + group.groupNumber + '</td>';
+        html += '<td>' + group.referenceRow1 + '</td>';
+        html += '<td class="number-cell">' + highlightedReference1 + '</td>';
+        html += '<td>' + group.referenceRow2 + '</td>';
+        html += '<td class="number-cell">' + highlightedReference2 + '</td>';
+        html += '<td>' + match.matchedRow + '</td>';
+        html += '<td class="number-cell">' + highlightedMatch1 + '</td>';
+        html += '<td class="number-cell">' + highlightedMatch2 + '</td>';
+        html += '<td><strong>' + match.digit1 + ' + ' + match.digit2 + '</strong></td>';
+        html += '</tr>';
+      });
+    });
+  }
 
   html += '</tbody></table></div>';
   tableContainer.innerHTML = html;
