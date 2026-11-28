@@ -273,7 +273,11 @@ function analyzeByDigitPosition(startRow1, startRow2, mode) {
     // Search Column 1 from row 1 through its current reference row.
     // At each position where Column 1 has its target digit, check Column 2
     // at that exact same row position for Column 2's target digit.
-    for (let rowIndex = 0; rowIndex < referenceRow1; rowIndex++) {
+    // Search backward from the latest row that exists in BOTH current
+    // reference columns, down to row 1. This prevents checking a row beyond
+    // the current reference row of the shorter/earlier column.
+    const lastSearchRow = Math.min(referenceRow1, referenceRow2);
+    for (let rowIndex = lastSearchRow - 1; rowIndex >= 0; rowIndex--) {
       const candidate1 = tableData[rowIndex].col1;
       const candidate2 = tableData[rowIndex].col2;
 
