@@ -542,3 +542,28 @@ textarea {
     padding: 0.5rem;
   }
 }
+
+.result-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.number-cell {
+  font-family: 'Courier New', monospace;
+  font-weight: 700;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+.match-result {
+  color: #16803c;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.different-result {
+  color: #c0392b;
+  font-weight: 700;
+  white-space: nowrap;
+}
