@@ -400,6 +400,7 @@ textarea {
 }
 
 .result-table table {
+  min-width: 680px;
   width: 100%;
   border-collapse: collapse;
   background: white;
@@ -422,31 +423,37 @@ textarea {
   background: #f9f9f9;
 }
 
-.target-digit {
-  box-shadow: 0 0 0 2px rgba(0,0,0,0.1);
-  transform: scale(1.05);
-  z-index: 1;
+.selected-digit {
+  display: inline-block;
+  min-width: 1.2em;
+  margin: 0 1px;
+  padding: 2px 3px;
+  border-radius: 4px;
+  font-weight: 700;
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.12);
 }
 
-.pair-result {
-  margin-bottom: 2rem;
-  border: 2px solid var(--primary-color);
-  padding: 1rem;
-  border-radius: 8px;
+.comparison-summary {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  background: #f1f6fa;
+  border-left: 4px solid var(--primary-color);
+  border-radius: 4px;
+  font-weight: 600;
 }
 
-.pair-result h5 {
-  margin-bottom: 1rem;
-}
-
-.pair-result table {
-  margin-top: 10px;
+.comparison-cell {
+  min-width: 210px;
   font-size: 0.9rem;
 }
 
-.pair-result th,
-.pair-result td {
-  padding: 4px 8px !important;
+.row-selection-help {
+  margin-bottom: 1rem;
+  padding: 0.8rem;
+  background: #f1f6fa;
+  border-radius: 5px;
+  color: #40566b;
+  font-size: 0.9rem;
 }
 
 .export-options,
